@@ -11,7 +11,7 @@
       <span class="sr-only">Plataforma hospedeira</span>
       <select [value]="platform.current()" (change)="onPlatformChange($any($event.target).value)">
         @for (option of platform.options; track option.id) {
-          <option [value]="option.id">{{ option.name }} ({{ option.description }})</option>
+          <option [value]="option.id" [selected]="option.id === platform.current()">{{ option.name }} ({{ option.description }})</option>
         }
       </select>
     </label>
