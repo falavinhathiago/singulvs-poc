@@ -86,6 +86,7 @@ export class ConversationStore {
 
   private async restore(platform: Platform): Promise<void> {
     this._conversation.set(null);
+    this.widget.draft.set('');
     const savedId = this.storage.get(this.storageKey(platform));
     if (!savedId) {
       return;
