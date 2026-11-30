@@ -1,0 +1,35 @@
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="topbar">
+  <div class="brand">
+    <strong>TOTVS Moda</strong>
+    <span>{{ platform.nameOf(platform.current()) }}</span>
+  </div>
+
+  <div class="topbar-actions">
+    <label>
+      <span class="sr-only">Plataforma hospedeira</span>
+      <select [value]="platform.current()" (change)="onPlatformChange($any($event.target).value)">
+        @for (option of platform.options; track option.id) {
+          <option [value]="option.id">{{ option.name }} ({{ option.description }})</option>
+        }
+      </select>
+    </label>
+    <button type="button" class="assistant-btn" (click)="assistant.open()">✦ Assistente</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Menu principal">
+    @for (item of menu; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact }">{{ item.label }}</a>
+    }
+  </nav>
+
+  <main id="conteudo" class="content">
+    <router-outlet />
+  </main>
+</div>
+
+<!-- Fora do router-outlet: o assistente sobrevive à navegação entre telas. -->
+<sg-singulvs-widget />

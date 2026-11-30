@@ -1,0 +1,45 @@
+<div #scroller class="messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Histórico da conversa">
+  @if (messages().length === 0) {
+    <div class="empty">
+      <strong>Olá! Eu sou o Singulvs.</strong>
+      <p>Pergunte por texto ou voz. Você pode continuar usando o sistema enquanto conversamos — minimize quando quiser.</p>
+    </div>
+  }
+
+  @for (message of messages(); track message.id) {
+    <article class="message" [class.user]="message.role === 'User'" [class.pending]="message.pending">
+      <span class="sr-only">{{ message.role === 'User' ? 'Você disse' : 'Singulvs respondeu' }}:</span>
+      <div class="bubble">
+        <p>{{ message.text }}</p>
+
+        @if (message.table) {
+          <sg-data-table [table]="message.table" />
+        }
+
+        @if (message.role === 'Assistant') {
+          <div class="actions">
+            @if (message.table) {
+              <button type="button" (click)="emit('excel', message)" title="Baixar planilha Excel (.xlsx)">Excel</button>
+              <button type="button" (click)="emit('csv', message)" title="Exportar CSV">CSV</button>
+              <button type="button" (click)="emit('json', message)" title="Exportar JSON">JSON</button>
+            }
+            <button type="button" (click)="emit('copy', message)" title="Copiar texto">Copiar</button>
+            @if (canSpeak()) {
+              <button type="button" (click)="emit('speak', message)" title="Ouvir resposta">Ouvir</button>
+            }
+          </div>
+        }
+      </div>
+      <span class="meta">
+        @if (message.inputMode === 'Voice') { <span title="Enviado por voz">(voz)</span> }
+        {{ message.createdAt | date: 'HH:mm' }}
+      </span>
+    </article>
+  }
+
+  @if (typing()) {
+    <div class="message typing" aria-label="Singulvs está digitando">
+      <div class="bubble"><span></span><span></span><span></span></div>
+    </div>
+  }
+</div>
