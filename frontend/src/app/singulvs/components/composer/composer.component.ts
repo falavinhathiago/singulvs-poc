@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, output, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InputMode } from '../../models/singulvs.models';
 import { SpeechService } from '../../services/speech.service';
+import { WidgetStateStore } from '../../state/widget-state.store';
 
 export interface ComposerSubmit {
   text: string;
@@ -22,7 +23,7 @@ export class ComposerComponent {
   readonly disabled = input(false);
   readonly submitted = output<ComposerSubmit>();
 
-  protected readonly text = signal('');
+  protected readonly text = inject(WidgetStateStore).draft;
   private readonly textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>('textarea');
 
   constructor() {

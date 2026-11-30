@@ -12,6 +12,9 @@ export class WidgetStateStore {
   private readonly _state = signal<WidgetState>(this.restore());
   private readonly _unread = signal(0);
 
+  /** Rascunho do campo de mensagem; sobrevive à destruição do painel ao minimizar/ocultar. */
+  readonly draft = signal('');
+
   readonly state = this._state.asReadonly();
   readonly unread = this._unread.asReadonly();
   readonly isVisible = computed(() => this._state() === 'open' || this._state() === 'expanded');
