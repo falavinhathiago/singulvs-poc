@@ -1,0 +1,18 @@
+@api = http://localhost:5080
+@conversationId = cole-aqui-o-id
+
+### Iniciar conversa
+POST {{api}}/api/conversations
+X-User-Id: usuario.demo
+X-Platform: MinhasOperacoes
+
+### Enviar mensagem
+POST {{api}}/api/conversations/{{conversationId}}/messages
+Content-Type: application/json
+X-User-Id: usuario.demo
+
+{ "text": "Qual o faturamento por mês?", "inputMode": "Text" }
+
+### Obter conversa (contexto preservado)
+GET {{api}}/api/conversations/{{conversationId}}
+X-User-Id: usuario.demo

@@ -1,0 +1,66 @@
+@switch (widget.state()) {
+  @case ('closed') {
+    <button type="button" class="launcher" (click)="openFromLauncher()" aria-label="Abrir assistente Singulvs (Alt+S)" title="Singulvs (Alt+S)">
+      <span aria-hidden="true">✦</span>
+      @if (widget.unread() > 0) {
+        <span class="badge" [attr.aria-label]="widget.unread() + ' novas respostas'">{{ widget.unread() }}</span>
+      }
+    </button>
+  }
+
+  @case ('minimized') {
+    <div class="minimized-bar" role="region" aria-label="Singulvs minimizado">
+      <button type="button" class="restore" (click)="openFromLauncher()" aria-label="Restaurar conversa">
+        <span aria-hidden="true">✦</span> {{ title() }}
+        @if (store.sending()) { <small>(respondendo…)</small> }
+        @if (widget.unread() > 0) { <span class="badge">{{ widget.unread() }}</span> }
+      </button>
+      <button type="button" class="icon-btn" (click)="widget.close()" aria-label="Fechar">✕</button>
+    </div>
+  }
+
+  @case ('hidden') {}
+
+  @default {
+    <section
+      class="panel"
+      [class.expanded]="widget.state() === 'expanded'"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="sg-title"
+      (keydown)="onPanelKeydown($event)">
+      <header class="panel-header">
+        <div class="heading">
+          <span class="logo" aria-hidden="true">✦</span>
+          <div>
+            <h2 id="sg-title">Singulvs</h2>
+            <small>{{ title() }}</small>
+          </div>
+        </div>
+        <div class="controls">
+          <button type="button" class="icon-btn" (click)="newConversation()" aria-label="Nova conversa" title="Nova conversa">+</button>
+          <button type="button" class="icon-btn" (click)="widget.toggleExpand()"
+                  [attr.aria-label]="widget.state() === 'expanded' ? 'Reduzir' : 'Expandir'"
+                  [title]="widget.state() === 'expanded' ? 'Reduzir' : 'Expandir'">
+            {{ widget.state() === 'expanded' ? '⤡' : '⤢' }}
+          </button>
+          <button type="button" class="icon-btn" (click)="widget.minimize()" aria-label="Minimizar (Esc)" title="Minimizar (Esc)">—</button>
+          <button type="button" class="icon-btn" (click)="widget.hide()" aria-label="Ocultar assistente (Alt+S para reabrir)" title="Ocultar (Alt+S reabre)">⊘</button>
+        </div>
+      </header>
+
+      <sg-message-list
+        [messages]="store.messages()"
+        [typing]="store.sending()"
+        [canSpeak]="speech.synthesisSupported"
+        (action)="handleAction($event)" />
+
+      @if (store.error()) {
+        <p class="error" role="alert">{{ store.error() }}</p>
+      }
+
+      <sg-suggestion-chips [suggestions]="store.suggestions()" [disabled]="store.sending()" (selected)="ask($event)" />
+      <sg-composer [disabled]="store.sending()" (submitted)="send($event)" />
+    </section>
+  }
+}
