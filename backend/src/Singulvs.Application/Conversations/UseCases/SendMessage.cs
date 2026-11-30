@@ -22,10 +22,14 @@ public sealed class SendMessage(
     private async Task<Result<SendMessageResultDto>> ReplyAsync(
         Conversation conversation, SendMessageInput input, CancellationToken cancellationToken)
     {
-        var userMessage = conversation.AddUserMessage(MessageText.Create(input.Text), input.InputMode, clock.Now);
+        var question = MessageText.Create(input.Text);
 
-        var request = new AssistantRequest(userMessage.Text.Value, conversation.Platform, conversation.ContextWindow());
+        // Pergunta e resposta entram juntas no agregado, depois da chamada ao motor,
+        // para que envios simultâneos não intercalem mensagens nem deixem perguntas órfãs.
+        var request = new AssistantRequest(question.Value, conversation.Platform, conversation.ContextWindow());
         var reply = await assistantEngine.ReplyAsync(request, cancellationToken);
+
+        var userMessage = conversation.AddUserMessage(question, input.InputMode, clock.Now);
         var assistantMessage = conversation.AddAssistantReply(reply, clock.Now);
 
         await repository.SaveAsync(conversation, cancellationToken);
