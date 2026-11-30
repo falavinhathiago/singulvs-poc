@@ -35,9 +35,11 @@ export class SpeechService {
     this.recognition.onresult = (event: SpeechRecognitionLike) => this.zone.run(() => {
       const result = event.results[event.results.length - 1];
       const transcript: string = result[0].transcript;
-      this.interimTranscript.set(transcript);
       if (result.isFinal) {
+        this.interimTranscript.set('');
         onFinalResult(transcript.trim());
+      } else {
+        this.interimTranscript.set(transcript);
       }
     });
     this.recognition.onerror = (event: SpeechRecognitionLike) =>
