@@ -23,6 +23,11 @@ export class AppComponent {
     { path: '/producao', label: 'Produção', exact: false }
   ];
 
+  skipToContent(event: Event): void {
+    event.preventDefault();
+    document.getElementById('conteudo')?.focus();
+  }
+
   onPlatformChange(value: string): void {
     this.platform.select(value as Platform);
   }
