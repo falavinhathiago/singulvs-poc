@@ -93,8 +93,12 @@ export class ConversationStore {
 
     try {
       this._conversation.set(await firstValueFrom(this.api.get(savedId)));
-    } catch {
-      this.storage.remove(this.storageKey(platform));
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && (error.status === 404 || error.status === 403)) {
+        this.storage.remove(this.storageKey(platform));
+      } else {
+        this.error.set(this.describe(error));
+      }
     }
   }
 
